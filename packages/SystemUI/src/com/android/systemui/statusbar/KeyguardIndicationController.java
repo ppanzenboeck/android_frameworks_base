@@ -1497,34 +1497,37 @@ public class KeyguardIndicationController {
                 Settings.System.LOCKSCREEN_BATTERY_INFO, 1, UserHandle.USER_CURRENT) == 1;
         if (showbatteryInfo) {
             List<String> chargingDetails = new ArrayList<>();
-            if (mChargingCurrent >= mCurrentDivider * 1000) {
-                chargingDetails.add(String.format(Locale.US, "%.1f",
-                        (mChargingCurrent / (float) mCurrentDivider / 1000f)) + "A");
-            } else if (mChargingCurrent > 0) {
-                chargingDetails.add(String.format(Locale.US, "%.0f",
-                        (mChargingCurrent / (float) mCurrentDivider)) + "mA");
-            }
-            float wattage = 0;
-            if (mChargingWattage > 0) {
-                wattage = mChargingWattage / (float) mCurrentDivider / 1000f;
-            } else if (mChargingCurrent > 0 && mChargingVoltage > 0) {
-                float curA = mChargingCurrent / (float) mCurrentDivider / 1000f;
-                float volV = (float) (mChargingVoltage / 1000000f) * ((mShouldDoubleFastChargeVoltage && mIsOemCharging) ? 2f : 1f);
-                wattage = curA * volV;
-            }
-            if (wattage > 0) {
-                chargingDetails.add(String.format(Locale.US, "%.1f", wattage) + "W");
-            }
-            if (mChargingVoltage > 0) {
-                float voltage = (float) (mChargingVoltage / 1000000f) * ((mShouldDoubleFastChargeVoltage && mIsOemCharging) ? 2f : 1f);
-                chargingDetails.add(String.format(Locale.US, "%.1f", voltage) + "V");
+
+            if (!isBypass) {
+                if (mChargingCurrent >= mCurrentDivider * 1000) {
+                    chargingDetails.add(String.format(Locale.US, "%.1f",
+                            (mChargingCurrent / (float) mCurrentDivider / 1000f)) + "A");
+                } else if (mChargingCurrent > 0) {
+                    chargingDetails.add(String.format(Locale.US, "%.0f",
+                            (mChargingCurrent / (float) mCurrentDivider)) + "mA");
+                }
+                float wattage = 0;
+                if (mChargingWattage > 0) {
+                    wattage = mChargingWattage / (float) mCurrentDivider / 1000f;
+                } else if (mChargingCurrent > 0 && mChargingVoltage > 0) {
+                    float curA = mChargingCurrent / (float) mCurrentDivider / 1000f;
+                    float volV = (float) (mChargingVoltage / 1000000f) * ((mShouldDoubleFastChargeVoltage && mIsOemCharging) ? 2f : 1f);
+                    wattage = curA * volV;
+                }
+                if (wattage > 0) {
+                    chargingDetails.add(String.format(Locale.US, "%.1f", wattage) + "W");
+                }
+                if (mChargingVoltage > 0) {
+                    float voltage = (float) (mChargingVoltage / 1000000f) * ((mShouldDoubleFastChargeVoltage && mIsOemCharging) ? 2f : 1f);
+                    chargingDetails.add(String.format(Locale.US, "%.1f", voltage) + "V");
+                }
             }
             if (mTemperature > 0) {
                 chargingDetails.add(String.format(Locale.US, "%.1f",
                         (mTemperature / 10f)) + "°C");
             }
             if (!chargingDetails.isEmpty()) {
-                batteryInfo = "\n" + TextUtils.join(" • ", chargingDetails);
+                batteryInfo = (isBypass ? " • " : "\n") + TextUtils.join(" • ", chargingDetails);
             }
         }
 

@@ -969,9 +969,13 @@ public class UdfpsController implements DozeReceiver, Dumpable {
         }
 
         if (requestReason == REASON_AUTH_KEYGUARD
-                && !mKeyguardUpdateMonitor.isFingerprintDetectionRunning()) {
+                && (!mKeyguardUpdateMonitor.isFingerprintDetectionRunning()
+                    || mKeyguardStateController.isKeyguardGoingAway()
+                    || mKeyguardStateController.isKeyguardFadingAway()
+                    || mKeyguardUpdateMonitor.isKeyguardGoingAway()
+                    || mKeyguardStateController.canDismissLockScreen())) {
             Log.d(TAG, "Attempting to showUdfpsOverlay when fingerprint detection"
-                    + " isn't running on keyguard. Skip show.");
+                    + " isn't running on keyguard or keyguard is going away/unlocked. Skip show.");
             return;
         }
         final View.OnAttachStateChangeListener listener =

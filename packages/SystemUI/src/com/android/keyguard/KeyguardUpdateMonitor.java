@@ -812,6 +812,7 @@ public class KeyguardUpdateMonitor implements TrustManager.TrustListener, CoreSt
     public void setKeyguardGoingAway(boolean goingAway) {
         mKeyguardGoingAway = goingAway;
         if (mKeyguardGoingAway) {
+            mHandler.removeMessages(MSG_BIOMETRIC_AUTHENTICATION_CONTINUE);
             for (int i = 0; i < mCallbacks.size(); i++) {
                 KeyguardUpdateMonitorCallback cb = mCallbacks.get(i).get();
                 if (cb != null) {
@@ -1496,7 +1497,8 @@ public class KeyguardUpdateMonitor implements TrustManager.TrustListener, CoreSt
 
     public boolean getUserCanSkipBouncer(int userId) {
         return getUserHasTrust(userId) || getUserUnlockedWithBiometric(userId)
-                || forceIsDismissibleIsKeepingDeviceUnlocked();
+                || forceIsDismissibleIsKeepingDeviceUnlocked()
+                || (SceneContainerFlag.isEnabled() && mDeviceUnlockedInteractor.get().isUnlocked());
     }
 
     /**
@@ -3192,6 +3194,10 @@ public class KeyguardUpdateMonitor implements TrustManager.TrustListener, CoreSt
                 && shouldListenBouncerState && shouldListenUdfpsState && !mBiometricPromptShowing
                 && shouldListenSecureLockDeviceState && shouldListenFpsState && !mIsDeviceInPocket;
         if (shouldListen && isUdfps && mGoingToSleep && isOpticalUdfpsSupported()) {
+            shouldListen = false;
+        }
+        if (shouldListen && SceneContainerFlag.isEnabled()
+                && mDeviceUnlockedInteractor.get().isUnlocked()) {
             shouldListen = false;
         }
         logListenerModelData(

@@ -54,7 +54,8 @@ public open class DumpManagerImpl @Inject constructor() : DumpManager {
     // registerCriticalDumpable/registerNormalDumpable is complete.
     override fun registerDumpable(name: String, module: Dumpable, priority: DumpPriority) {
         if (!canAssignToNameLocked(name, module)) {
-            throw IllegalArgumentException("'$name' is already registered")
+            android.util.Log.w("DumpManager", "'$name' is already registered")
+            return
         }
 
         dumpables[name] = DumpableEntry(module, name, priority)
@@ -73,7 +74,8 @@ public open class DumpManagerImpl @Inject constructor() : DumpManager {
     @Synchronized
     override fun registerBuffer(name: String, buffer: LogBuffer) {
         if (!canAssignToNameLocked(name, buffer)) {
-            throw IllegalArgumentException("'$name' is already registered")
+            android.util.Log.w("DumpManager", "'$name' is already registered")
+            return
         }
 
         buffers[name] = LogBufferEntry(buffer, name)
@@ -82,7 +84,8 @@ public open class DumpManagerImpl @Inject constructor() : DumpManager {
     @Synchronized
     override fun registerTableLogBuffer(name: String, buffer: TableLogBuffer) {
         if (!canAssignToNameLocked(name, buffer)) {
-            throw IllegalArgumentException("'$name' is already registered")
+            android.util.Log.w("DumpManager", "'$name' is already registered")
+            return
         }
 
         tableLogBuffers[name] = TableLogBufferEntry(buffer, name)

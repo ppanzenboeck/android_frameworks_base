@@ -18,6 +18,7 @@ package com.android.systemui.authentication
 
 import com.android.keyguard.KeyguardSecurityModel
 import com.android.systemui.authentication.data.repository.AuthenticationRepositoryModule
+import dagger.Lazy
 import dagger.Module
 import dagger.Provides
 import java.util.function.Function
@@ -32,8 +33,8 @@ object AuthenticationModule {
 
     @Provides
     fun getSecurityMode(
-        model: KeyguardSecurityModel,
+        model: Lazy<KeyguardSecurityModel>,
     ): Function<Int, KeyguardSecurityModel.SecurityMode> {
-        return Function { userId -> model.getSecurityMode(userId) }
+        return Function { userId -> model.get().getSecurityMode(userId) }
     }
 }

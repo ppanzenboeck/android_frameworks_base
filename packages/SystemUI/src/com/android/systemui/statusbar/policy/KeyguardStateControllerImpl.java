@@ -130,6 +130,7 @@ public class KeyguardStateControllerImpl implements KeyguardStateController {
     private FeatureFlags mFeatureFlags;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final Runnable mFadingAwayFailsafe = this::finishFadingAwayIfStuck;
+    private boolean mInitializing = true;
 
     /**
      *
@@ -151,19 +152,20 @@ public class KeyguardStateControllerImpl implements KeyguardStateController {
         mKeyguardUpdateMonitor = keyguardUpdateMonitor;
         mLockPatternUtils = lockPatternUtils;
         mUserInteractor = userInteractor;
-        if (DisplayComponentRepositoryFlag.INSTANCE.isEagerInitializationEnabled()) {
-            mainExecutor.execute(
-                    () -> mKeyguardUpdateMonitor.registerCallback(mKeyguardUpdateMonitorCallback));
-        } else {
-            mKeyguardUpdateMonitor.registerCallback(mKeyguardUpdateMonitorCallback);
-        }
+        mainExecutor.execute(
+                () -> mKeyguardUpdateMonitor.registerCallback(mKeyguardUpdateMonitorCallback));
         mUnlockAnimationControllerLazy = keyguardUnlockAnimationController;
         mFeatureFlags = featureFlags;
         mKeyguardInteractorLazy = keyguardInteractor;
 
         dumpManager.registerDumpable(getClass().getSimpleName(), this);
 
-        update(true /* updateAlways */);
+        try {
+            update(true /* updateAlways */);
+        } finally {
+            mInitializing = false;
+        }
+
         if (Build.IS_DEBUGGABLE && DEBUG_AUTH_WITH_ADB) {
             // Watch for interesting updates
             final IntentFilter filter = new IntentFilter();
@@ -299,8 +301,9 @@ public class KeyguardStateControllerImpl implements KeyguardStateController {
         Trace.beginSection("KeyguardStateController#update");
         int user = mUserInteractor.getSelectedUserId();
         boolean secure = mLockPatternUtils.isSecure(user);
-        boolean canDismissLockScreen = !secure || mKeyguardUpdateMonitor.getUserCanSkipBouncer(user)
+        boolean canDismissLockScreen = !secure || (!mInitializing && mKeyguardUpdateMonitor.getUserCanSkipBouncer(user))
                 || (Build.IS_DEBUGGABLE && DEBUG_AUTH_WITH_ADB && mDebugUnlocked);
+
         boolean trustManaged = mKeyguardUpdateMonitor.getUserTrustIsManaged(user);
         boolean trusted = mKeyguardUpdateMonitor.getUserHasTrust(user);
         boolean faceEnabledAndEnrolled = mKeyguardUpdateMonitor.isFaceEnabledAndEnrolled();
